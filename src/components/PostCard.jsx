@@ -511,7 +511,7 @@ function PostCard({
                         <div
                             className="post-body clamp-4 text-zinc-300 leading-7"
                             dangerouslySetInnerHTML={{
-                                __html: DOMPurify.sanitize(content)
+                                __html: content
                             }}
                         />
                     )}
