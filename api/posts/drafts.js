@@ -134,7 +134,7 @@ export default async function handler(req, res) {
     // 10. Save draft in Appwrite
     const draft = await databases.createDocument(
       process.env.VITE_APPWRITE_DATABASE_ID,
-      process.env.VITE_APPWRITE_DRAFTS_COLLECTION_ID,
+      process.env.VITE_APPWRITE_COLLECTION_ID10,
       ID.unique(),
       draftData
     );
