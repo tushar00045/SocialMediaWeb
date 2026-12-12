@@ -156,10 +156,19 @@ export default async function handler(req, res) {
       }
     });
   } catch (error) {
-    console.error("Draft creation error:", error);
+    console.error("APPWRITE ERROR:", {
+      message: error.message,
+      code: error.code,
+      type: error.type,
+      response: error.response
+    });
+
     return res.status(500).json({
       success: false,
-      message: "Failed to create draft"
+      message: "Failed to create draft",
+      error: error.message,
+      errorType: error.type,
+      errorCode: error.code
     });
   }
 }
