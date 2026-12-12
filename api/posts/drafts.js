@@ -123,7 +123,6 @@ export default async function handler(req, res) {
       status: "PENDING_APPROVAL",
       userid,
       userName,
-      createdAt: new Date().toISOString()
     };
 
     // Add featured image only when provided
