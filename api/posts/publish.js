@@ -134,7 +134,8 @@ export default async function handler(req, res) {
       likes: 0,
       comments: 0,
       viewCount: 0,
-      repostCount: 0
+      repostCount: 0,
+      status:"active"
     };
 
     if (draft.featuredImage) {

@@ -197,7 +197,7 @@ export class Service{
     }
   }
 
-  async getPosts(queries=[Query.equal("status","active")]){
+  async getPosts(queries=[Query.equal("status",("active" || null))]){
     try {
       return await this.databases.listDocuments({
         databaseId: conf.appwriteDatabaseId,
