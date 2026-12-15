@@ -1,6 +1,6 @@
 import React,{useState,useEffect,useRef} from "react";
 import appwriteService from "../appwrite/config";
-import DOMPurify from "dompurify";
+import PostContent from "./PostContent";
 import { Link } from "react-router-dom";
 import userImage from "../assets/wolf69w-nature-10184389.jpg";
 import { useSelector } from "react-redux";
@@ -508,14 +508,11 @@ function PostCard({
                         {title}
                     </h2>
                     {content && (
-                        <div
+                        <PostContent
+                            content={content}
                             className="post-body clamp-4 text-zinc-300 leading-7"
-                            dangerouslySetInnerHTML={{
-                                __html: content
-                            }}
                         />
                     )}
-
                 </div>
 
                 {/* ================= IMAGE ================= */}
