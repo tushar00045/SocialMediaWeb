@@ -1,4 +1,4 @@
-import { Client, Databases, ID } from "node-appwrite";
+import { Client, Databases, ID ,Storage,InputFile} from "node-appwrite";
 import { timingSafeEqual } from "node:crypto";
 
 // Initialize Appwrite
@@ -8,6 +8,7 @@ const client = new Client()
   .setKey(process.env.VITE_APPWRITE_API_KEY);
 
 const databases = new Databases(client);
+const storage = new Storage(client);
 
 // Verify n8n authentication
 function isAuthorized(req) {
@@ -34,6 +35,54 @@ function generateSlug(title) {
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
     .slice(0, 255);
+}
+
+async function uploadImageToAppwrite(imageUrl) {
+  // Validate URL
+  const url = new URL(imageUrl);
+
+  if (url.protocol !== "https:") {
+    throw new Error("Only HTTPS image URLs are allowed");
+  }
+
+  // Download image
+  const response = await fetch(imageUrl);
+
+  if (!response.ok) {
+    throw new Error("Unable to download image");
+  }
+
+  // Validate image type
+  const contentType = response.headers.get("content-type") || "";
+
+  const extensions = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/gif": "gif"
+  };
+
+  const extension = extensions[contentType.split(";")[0].trim()];
+
+  if (!extension) {
+    throw new Error("Unsupported image format");
+  }
+
+  // Check image size (maximum 5 MB)
+  const buffer = Buffer.from(await response.arrayBuffer());
+
+  if (buffer.length > 5 * 1024 * 1024) {
+    throw new Error("Image size exceeds 5 MB");
+  }
+
+  // Upload to Appwrite Storage
+  const uploadedFile = await storage.createFile(
+    process.env.APPWRITE_BUCKET_ID,
+    ID.unique(),
+    InputFile.fromBuffer(buffer, `ai-post.${extension}`)
+  );
+
+  return uploadedFile.$id;
 }
 
 export default async function handler(req, res) {
@@ -115,7 +164,16 @@ export default async function handler(req, res) {
       });
     }
 
-    // 9. Prepare draft document
+    // 9. Upload featured image to Appwrite Storage
+    let featuredImageId = null;
+
+    if (featuredImage?.trim()) {
+      featuredImageId = await uploadImageToAppwrite(
+        featuredImage.trim()
+      );
+    }
+
+    // 10. Prepare draft document
     const draftData = {
       title: title.trim(),
       slug,
@@ -126,11 +184,11 @@ export default async function handler(req, res) {
     };
 
     // Add featured image only when provided
-    if (featuredImage?.trim()) {
-      draftData.featuredImage = featuredImage.trim();
+    if (featuredImageId) {
+      draftData.featuredImage = featuredImageId;
     }
 
-    // 10. Save draft in Appwrite
+    // 11. Save draft in Appwrite
     const draft = await databases.createDocument(
       process.env.VITE_APPWRITE_DATABASE_ID,
       process.env.VITE_APPWRITE_COLLECTION_ID10,
@@ -138,7 +196,7 @@ export default async function handler(req, res) {
       draftData
     );
 
-    // 11. Return response
+    // 12. Return response
     return res.status(201).json({
       success: true,
       message: "Draft created successfully",
