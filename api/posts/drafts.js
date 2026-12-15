@@ -1,6 +1,6 @@
-import { Client, Databases, ID ,Storage,InputFile} from "node-appwrite";
+import { Client, Databases, ID ,Storage} from "node-appwrite";
 import { timingSafeEqual } from "node:crypto";
-
+import { InputFile } from "node-appwrite/file";
 // Initialize Appwrite
 const client = new Client()
   .setEndpoint(process.env.VITE_APP_APPWRITE_URL)
