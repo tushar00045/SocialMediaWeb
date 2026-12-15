@@ -146,6 +146,9 @@ export default async function handler(req, res) {
     // This makes retries idempotent and prevents duplicate posts.
     let post;
 
+    console.log("Content value:", draft.content);
+    console.log("Content type:", typeof draft.content);
+
     try {
       post = await databases.createDocument(
         databaseId,
