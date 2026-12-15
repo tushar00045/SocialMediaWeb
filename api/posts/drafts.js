@@ -77,7 +77,7 @@ async function uploadImageToAppwrite(imageUrl) {
 
   // Upload to Appwrite Storage
   const uploadedFile = await storage.createFile(
-    process.env.APPWRITE_BUCKET_ID,
+    process.env.VITE_APPWRITE_BUCKET_ID,
     ID.unique(),
     InputFile.fromBuffer(buffer, `ai-post.${extension}`)
   );
